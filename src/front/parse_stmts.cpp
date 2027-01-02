@@ -19,6 +19,7 @@ Stmt* Parser::mk_stmt(StmtKind k, SrcLoc loc) {
 Stmt* Parser::expr_stmt(Expr* e, SrcLoc loc) {
     Stmt* s = mk_stmt(StmtKind::Expr, loc);
     s->expr = e ? e : int_lit(0, int_type, loc);
+    if (!fn_ || fn_ == global_init_) s->in_library = in_runtime();
     return s;
 }
 

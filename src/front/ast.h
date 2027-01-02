@@ -616,6 +616,7 @@ struct Stmt {
     bool is_default = false;
     i8 likely = 0;
     u8 unroll = 0;
+    bool in_library = false;   // (loc is then a line of the library, not of the program)
     SrcLoc loc;
     u8 ce_scope = 0;
     Expr* expr = nullptr;

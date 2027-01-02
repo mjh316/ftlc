@@ -1452,6 +1452,13 @@ class Lowerer {
 
     void stmt(Stmt* s) {
         if (stack_low()) stack_overflow(src_ ? src_->loc : s->loc);
+        if (dbg_ && s->in_library) [[unlikely]] {   // (an initializer of the library's, in the program's)
+            if (dbg_line_) dbg_line_ = 0, dbg_marks_.push_back({f_->next_id, 0});
+            dbg_ = false;
+            stmt(s);
+            dbg_ = true;
+            return;
+        }
         if (dbg_) [[unlikely]] mark_line(s->loc.line);
         if (ub_ && s->kind != StmtKind::Decl) [[unlikely]]
             ub_stmt_loc_ = s->loc;
