@@ -127,6 +127,8 @@ bool Parser::member_hides_base_type(const Entry* e, u32 sym) const {
 }
 
 bool Parser::member_hides_outer_name(const Entry* e, u32 sym) const {
+    if (e && e->rt && cxx() && !cur_class_ && body_class_ && body_class_->is_struct() && !in_runtime())
+        return class_member_named(body_class_, sym);
     if (!e || !cxx() || !cur_class_ || !cur_class_->is_struct()) return false;
     if (e->rt) return class_member_named(cur_class_, sym);
     if ((e->kind != EntryKind::Type && e->kind != EntryKind::Template) || e->depth != 0) return false;
