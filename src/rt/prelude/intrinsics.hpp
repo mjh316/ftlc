@@ -1431,6 +1431,11 @@ __FTLG_M64S(_mm_srai_pi16, short, 4, x[i] >> ((unsigned)c > 15 ? 15 : c)) __FTLG
 __FTLG_M64S(_mm_srli_pi32, unsigned, 2, (unsigned)c > 31 ? 0 : x[i] >> c) __FTLG_M64S(_mm_srai_pi32, int, 2, x[i] >> ((unsigned)c > 31 ? 31 : c))
 __FTLG_M64S(_mm_slli_si64, unsigned long long, 1, (unsigned)c > 63 ? 0 : x[i] << c)
 __FTLG_M64S(_mm_srli_si64, unsigned long long, 1, (unsigned)c > 63 ? 0 : x[i] >> c)
+#define __FTLG_M64C(name, T, n, expr) inline __m64 name(__m64 a, __m64 b) { T x[n], r[n]; __m64 m; unsigned long long c = (unsigned long long)b.__ftl_m; __builtin_memcpy(x, &a, 8); for (int i = 0; i < n; i++) r[i] = (T)(expr); __builtin_memcpy(&m, r, 8); return m; }
+__FTLG_M64C(_mm_sll_pi16, unsigned short, 4, c > 15 ? 0 : x[i] << c) __FTLG_M64C(_mm_srl_pi16, unsigned short, 4, c > 15 ? 0 : x[i] >> c) 
+__FTLG_M64C(_mm_sll_pi32, unsigned, 2, c > 31 ? 0 : x[i] << c) __FTLG_M64C(_mm_srl_pi32, unsigned, 2, c > 31 ? 0 : x[i] >> c) 
+__FTLG_M64C(_mm_sll_si64, unsigned long long, 1, c > 63 ? 0 : x[i] << c) __FTLG_M64C(_mm_srl_si64, unsigned long long, 1, c > 63 ? 0 : x[i] >> c) 
+__FTLG_M64C(_mm_sra_pi16, short, 4, x[i] >> (c > 15 ? 15 : c)) __FTLG_M64C(_mm_sra_pi32, int, 2, x[i] >> (c > 31 ? 31 : c))
 inline __m64 _mm_madd_pi16(__m64 a, __m64 b) { short x[4], y[4]; int r[2]; __m64 m; __builtin_memcpy(x, &a, 8); __builtin_memcpy(y, &b, 8); for (int i = 0; i < 2; i++) r[i] = x[2 * i] * y[2 * i] + x[2 * i + 1] * y[2 * i + 1]; __builtin_memcpy(&m, r, 8); return m; }
 inline __m64 _mm_and_si64(__m64 a, __m64 b) { a.__ftl_m &= b.__ftl_m; return a; }
 inline __m64 _mm_add_si64(__m64 a, __m64 b) { a.__ftl_m = (long long)((unsigned long long)a.__ftl_m + (unsigned long long)b.__ftl_m); return a; }
