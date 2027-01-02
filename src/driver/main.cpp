@@ -944,7 +944,7 @@ Options parse_args(int argc, char** argv) {
             o.preprocess = o.deps = o.deps_only = true, o.user_deps = a == "-MM";
         else if (a.starts_with("-fdeps-file=")) o.p1689_file = a.substr(12);
         else if (a.starts_with("-fdeps-target=")) o.p1689_target = a.substr(14);
-        else if (a == "-fmodules-ts" || a.starts_with("-fdeps-format=") || a.starts_with("-fmodule-mapper="))
+        else if (a == "-fmodules-ts" || a == "-fmodule-only" || a.starts_with("-fdeps-format=") || a.starts_with("-fmodule-mapper="))
             continue;
         else if (Ftl::target_os_macos && a == "-arch" && i + 1 < argc) {
             if (StringView(argv[++i]) != "arm64")
