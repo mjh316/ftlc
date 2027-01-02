@@ -755,13 +755,16 @@ void Parser::brace_narrowing(Expr* x, const Type* to) {
 __attribute__((noinline)) void Parser::brace_narrowing_check(Expr* x, const Type* to) {
     int n = ics_list_probe_ ? 0 : narrows(x, to);
     if (n && in_runtime() && !sfinae_) return;
-    if (n == 2 && !sfinae_ && to->size == 1 && to->kind != TypeKind::Bool && x->kind == ExprKind::Int && x->ival >= 0
+    if (n == 2 && !sfinae_ && !lex_options.strict_std && to->size == 1 && to->kind != TypeKind::Bool && x->kind == ExprKind::Int && x->ival >= 0
         && x->ival <= 255)
         n = 0;
     if (n && sfinae_) sfinae_fail_ = true;
     else if (n == 2)
         fatal(x->loc, "narrowing conversion of a constant from '{}' to '{}' in a braced initializer",
               Types::display(x->ty), Types::display(to));
+    else if (n == 1 && lex_options.strict_std && !bit_field_fits(x, to))
+        fatal(x->loc, "narrowing conversion from '{}' to '{}' in a braced initializer", Types::display(x->ty),
+              Types::display(to));
     else if (n == 1 && warn_on(Warn::Narrowing) && !bit_field_fits(x, to))
         warning(Warn::Narrowing, x->loc, "narrowing conversion from '{}' to '{}' in a braced initializer",
                 Types::display(x->ty), Types::display(to));
