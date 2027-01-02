@@ -3982,8 +3982,10 @@ Type* Parser::declarator(Type* base, u32* name, Vec<Var*>* params, bool direct_i
                 cxx() && params && is_ident(S_this) && peek(1).kind != Tok::Comma && peek(1).kind != Tok::RParen;
             if (explicit_this) next();
             param_from = pos_;
-            if (any_ell && !lambda_auto_types_) {
+            if (any_ell) {
                 auto [ell, e, scan_end] = param_ellipsis();
+                if (ell && lambda_auto_types_ && std::any_of(toks_.begin() + pos_, toks_.begin() + ell, [](const Token& x) { return x.kind == Tok::KwAuto; }))
+                    ell = 0;   // (its elements are the arguments')
                 if (ell) {
                     PatternPacks pp;
                     int np = pattern_packs(pos_, scan_end, pp);
@@ -3996,7 +3998,9 @@ Type* Parser::declarator(Type* base, u32* name, Vec<Var*>* params, bool direct_i
                                        || x.kind == Tok::AmpAmp || x.kind == Tok::Star || x.sym == pp.packs[0].first;
                                });
                     };
-                    if (np == 0 || (np > 0 && !bare())) {
+                    if (np == 0 || (np > 0 && (lambda_auto_types_ || !bare()))) {
+                        if (lambda_auto_types_) lambda_auto_index_ += usize(np);
+                        Override nested(lambda_auto_types_, nullptr);
                         u32 ename = toks_[ell + 1].kind == Tok::Ident ? toks_[ell + 1].sym : 0;
                         if (ename && params) packs.push_back(ename);
                         for (int i = 0; i < np; ++i) {
