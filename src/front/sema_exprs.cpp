@@ -3175,6 +3175,13 @@ Expr* Parser::member(Expr* base, const Field& f, u32 off) {
         e->ty = Types::qual(f.ty, cv);
     }
     e->in_union |= f.in_union;
+    // Another member can have stored a code address (or a function's number as data) here.
+    if (e->in_union && f.ty->kind == TypeKind::Ptr && f.ty->base && f.ty->base->kind == TypeKind::Func && !f.ty->mem_of
+        && !in_runtime()) {
+        String k = sig_key(f.ty->base);
+        fp_cast_from_[String()].insert(k);
+        fp_raw_.insert(std::move(k));
+    }
     e->bit_width = f.bit_width;
     e->bit_offset = f.bit_offset;
     if (e->in_union && f.ty->kind == TypeKind::Ptr && f.ty->base && f.ty->base->kind == TypeKind::Func && !f.ty->mem_of)
