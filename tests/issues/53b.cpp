@@ -1,0 +1,1 @@
+template <class T> struct O { struct I final { T v; }; T z; }; int main() { O<int> o{}; struct Loc { int q; }; struct D : Loc {}; D d{}; static_assert(!__is_final(Loc)); O<long> p{}; class Two { public: int r = 0; }; struct E : Two {}; return d.q + E{}.r + o.z + p.z; }

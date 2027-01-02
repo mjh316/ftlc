@@ -1428,6 +1428,35 @@ bool Parser::elaborated_template_id(usize k) const {
         || t == Tok::Comma || t == Tok::Gt;
 }
 
+// A class defined in a class template: an instance declares it, and defines it when something needs it complete.
+bool Parser::defer_nested_body(Type* st, u32 name, bool packed) {
+    StructDef* sd = st->sd;
+    Type* outer = sd->outer;
+    if (!cxx() || in_runtime() || !name || packed || sd->is_union || sd->complete || sd->lazy || in_pattern_ || fn_
+        || !outer || !outer->is_struct() || !outer->sd->tmpl || outer->sd->partial || outer->sd->tmpl->owner
+        || outer->sd->outer || outer->sd->complete || outer->sd->bindings.size() != outer->sd->tmpl->params.size())
+        return false;
+    usize open = pos_;
+    while (toks_[open].kind != Tok::LBrace) {
+        if (toks_[open].kind == Tok::Semi || toks_[open].kind == Tok::Eof) return false;
+        open = toks_[open].kind == Tok::LParen ? closer(open) + 1 : open + 1;
+    }
+    usize end = closer(open);
+    if (toks_[end].kind != Tok::RBrace || toks_[end + 1].kind != Tok::Semi) return false;
+    TemplateDef*& def = nested_inline_defs_[pos_];
+    if (!def) {
+        def = arena().make<TemplateDef>();
+        def->name = name, def->ns = outer->sd->tmpl->ns, def->params = outer->sd->tmpl->params;
+        def->pos = def->body_pos = pos_;
+        def->is_class = true;
+    }
+    if (exchange(final_pending_, false)) sd->is_final = true;
+    sd->lazy = true;
+    nested_pending_[st] = {outer, def};
+    pos_ = end + 1;
+    return true;
+}
+
 Type* Parser::struct_spec() {
     bool is_union = is_ident(S_union);
     u32 pragma_pack = peek().suffix;
@@ -1631,6 +1660,7 @@ Type* Parser::struct_spec() {
         if (st->sd->complete && st->sd->def_pos && st->sd->def_pos >= user_start_ && !anon && class_redefined(st, name_at)) return st;
         st->sd->def_pos = u32(pos_), st->sd->def_unit = u32(tu_count_);
         if (cxx_td_key && cxx()) tags_.try_emplace(cxx_td_key, st);
+        if (defer_nested_body(st, name, packed || pragma_pack)) return st;
         packed_body_ = packed ? packed_attr : pragma_pack;
         if (cxx() && is(Tok::Colon) && !anon && !packed && defer_nested_class(st)) return st;
         class_body(st, name);

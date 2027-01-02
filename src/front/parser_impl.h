@@ -1170,6 +1170,8 @@ class Parser : TokenCursor, ParseState, SoftState {
     bool heads_another_spec(const TemplateDef* m, usize q, const TemplateDef* own, const TemplateDef* ct);
     bool primary_args_written(const TemplateDef* def) const;
     UnorderedMap<Type*, Pair<Type*, TemplateDef*>> nested_pending_;
+    UnorderedMap<usize, TemplateDef*> nested_inline_defs_;
+    bool defer_nested_body(Type* st, u32 name, bool packed);
     bool lazy_member_skip(StructDef* sd);
     struct LazySkip {
         u32 name = 0;

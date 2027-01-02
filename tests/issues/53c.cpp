@@ -1,0 +1,1 @@
+template <class T> struct O { struct I final { T v; }; }; struct After { int k; }; O<int> o; struct K : After {}; struct Later {}; struct L2 : Later {}; O<char>::I i; int main() { static_assert(!__is_final(After) && !__is_final(Later) && __is_final(O<char>::I)); return K{}.k + i.v; }
