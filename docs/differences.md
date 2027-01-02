@@ -22,6 +22,7 @@ does not support gives one error (the few noted below throw at run time instead)
   `-D_FORTIFY_SOURCE` and `-D_GLIBCXX_ASSERTIONS` have no effect. `-fhardened` turns on heap checks and stack
   canaries on x86-64 (not `-pie`); other targets warn and go without canaries.
 - Without `-g` an executable has no symbol table and no unwind tables: `nm` and debuggers see no function names.
+- `backtrace` (`<execinfo.h>`) finds no frames and returns 0; `backtrace_symbols` gives addresses, not names.
 - No OpenMP, no `--coverage`, no sanitizers except `-fsanitize=undefined`.
 
 ## Language
