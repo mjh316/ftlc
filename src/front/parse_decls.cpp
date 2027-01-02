@@ -4446,7 +4446,11 @@ Type* Parser::declarator(Type* base, u32* name, Vec<Var*>* params, bool direct_i
             Type* saved_class = cur_class_;
             if (!cur_class_ && this_var_ && this_var_->ty->base == cls) cur_class_ = cls;
             Var* sv_xobj = explicit_this_;
-            ret = type_name();
+            {
+                // (The declarator-id names a namespace's function: its trailing return type is looked up there.)
+                Override in_ns(cur_ns_, cxx() && params && decl_ns_ >= 0 ? u32(decl_ns_) : cur_ns_);
+                ret = type_name();
+            }
             if (ret->cv && ret->is_scalar()) ret = Types::unqual(ret);
             explicit_this_ = sv_xobj;
             restore_quals();
