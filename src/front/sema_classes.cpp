@@ -5335,6 +5335,8 @@ Expr* Parser::list_init(Type* cls, Expr* obj, Expr* list, SrcLoc loc, InitKind k
                          && !(et->is_struct() && et->sd == a->ty->sd) && !is_init_list(a->ty)
                          && !probe_convertible(a->ty, et))
                     && !simple_elem_mismatch(a, et) && !scalar_elem_mismatch(a, et)
+                    && !(a->ty && a->ty->kind == TypeKind::Array && a->kind != ExprKind::InitList && a->kind != ExprKind::Desig
+                         && et->is_class() && !probe_convertible(a->ty, et))
                     && !(a->kind == ExprKind::InitList && a->args().empty() && no_default(et))
                     && !(a->ty && (a->ty->is_arith() || a->ty->kind == TypeKind::Ptr) && a->kind != ExprKind::InitList && a->kind != ExprKind::Desig
                          && et->is_class() && !probe_convertible(a->ty, et))
