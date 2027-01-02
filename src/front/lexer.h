@@ -353,6 +353,7 @@ struct LexOptions {
     bool optimize_size = false;
     bool cxx26 = false;
     bool hardened = false;
+    bool no_exceptions = false, no_rtti = false;
     bool spellings = false;
     bool plugin_trace = false;
     const Vec<u8>* unit_langs = nullptr;
