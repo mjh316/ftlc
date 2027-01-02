@@ -235,6 +235,8 @@ Expr* Parser::var_template_ref(TemplateDef* td, SrcLoc loc) {
         pair_params(ooc->outer->params, td->owner->sd->bindings, b);
     }
     bool any_dep = any_dependent(targs);
+    // (Only an instance has an initializer to evaluate: for a placeholder it may name members of what it cannot know.)
+    if (any_dep && in_pattern_ && !td->runtime) return dependent_value_ref(loc);
     if (!any_dep && td->constraints() && !check_constraints(td, targs)) {
         if (sfinae_) return sfinae_fail_ = true, int_lit(0, int_type, loc);
         fatal(loc, "template constraint failure for '{}'", String(interner().name(td->name)));
