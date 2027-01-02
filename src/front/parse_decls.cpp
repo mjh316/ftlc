@@ -4726,7 +4726,7 @@ void Parser::using_declaration() {
     Entry copy = *e;
     const Entry* own = lookup(sym);
     if (copy.kind == EntryKind::Template && !static_cast<TemplateDef*>(copy.p)->is_class && own && own != e
-        && own->kind == EntryKind::Template && !static_cast<TemplateDef*>(own->p)->is_class && own->ns == cur_ns_
+        && (!own->rt || in_runtime() || copy.rt) && own->kind == EntryKind::Template && !static_cast<TemplateDef*>(own->p)->is_class && own->ns == cur_ns_
         && own->depth == depth()) {
         TemplateDef* head = static_cast<TemplateDef*>(own->p);
         TemplateDef* used = static_cast<TemplateDef*>(copy.p);
