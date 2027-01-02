@@ -329,7 +329,18 @@ String Parser::pretty_name(const Func* f) const {
         with += String(interner().name(sym)) + " = ";
         if (a.ty->kind == TypeKind::TParam && a.ty->pack) {
             with += "{";
-            for (usize i = 0; i < a.ty->params.size(); ++i) with += (i ? ", " : "") + Types::gxx_display(a.ty->params[i]);
+            for (usize i = 0; i < a.ty->params.size(); ++i) {
+                with += i ? ", " : "";
+                const Type* el = a.ty->params[i];
+                if (!el->ntv) {
+                    with += Types::gxx_display(el);
+                    continue;
+                }
+                TArg v{nullptr, el->count};
+                v.vty = el->base, v.obj = el->nt_obj, v.fn = el->nt_fn, v.ref_param = el->nt_ref, v.vph = el->vph;
+                String type;
+                with += targ_value_text(v, el->base ? Types::unqual(el->base) : nullptr, 0, &type);
+            }
             with += "}";
         } else {
             with += Types::gxx_display(a.ty);
