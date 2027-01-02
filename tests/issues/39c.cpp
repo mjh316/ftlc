@@ -1,0 +1,2 @@
+#include <cmath>
+static_assert(__builtin_isinff(1e100) && !__builtin_isinfl(1.0L) && __builtin_isnanl(__builtin_nanl("")) && !__builtin_isnanf(1)); static int g = __builtin_isinff(1e39); namespace m { int isnan(int) { return 5; } int k() { return __builtin_isnanf(2.0f) + isnan(1); } } int main(int c, char**) { double d = c * 1e60; return !__builtin_isinff(d) || g != 1 || m::k() != 5 || __builtin_isinfl(d); }

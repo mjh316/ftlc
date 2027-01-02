@@ -1,0 +1,1 @@
+static int g = __builtin_isinff(1e39); enum { K = __builtin_isnanf(1.0f) }; int main(int c, char** v) { double d = c * 1e60; int isnan = 3; return !__builtin_isinff(-d) || __builtin_isinff(d) != 1 || !g || K || __builtin_isinfl(d) || isnan != 3; }

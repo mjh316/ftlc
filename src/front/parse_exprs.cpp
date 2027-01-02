@@ -4197,6 +4197,14 @@ Expr* Parser::primary_full() {
         if (n.starts_with("__builtin_") && n.size() > 10) {
             StringView m = n.substr(10);
             if (m == "memcpy_inline" || m == "memset_inline") m = m.substr(0, 6);
+            if ((m == "isnanf" || m == "isnanl" || m == "isinff" || m == "isinfl") && peek(1).kind == Tok::LParen)
+                if (Func* rf = runtime_func(m.substr(0, 5))) {   // (its parameter has the type the last letter says)
+                    ++pos_;
+                    Vec<Expr*> a = parse_args();
+                    if (a.size() != 1) fatal(loc, "{} expects 1 argument", n);
+                    use(rf);
+                    return call_func(rf, {cast(rvalue(a[0]), m.ends_with('f') ? float_type : ldouble_type)}, loc);
+                }
             u32 mapped = interner().intern(String(m));
             const Entry* me = lookup(mapped);
             Vec<Func*> mine;
