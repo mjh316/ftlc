@@ -7637,6 +7637,8 @@ bool Parser::eval_concept(ConceptDef* cd, Vec<TArg> args) {
     Type* tag = nullptr;
     if (lib_redirects_) [[unlikely]] post = concept_redirect(td, cd, args, tag);
     u8& slot = c->second;
+    // (known arguments give the same answer inside a template as outside)
+    Override pattern(in_pattern_, in_pattern_ && (any_dependent(args) || any_of(args, [](const TArg& a) { return a.vph != 0; })));
     bool r = softly([&] {
         push_floor_scope();
         Type* sv_cls = cur_class_;
