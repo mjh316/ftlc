@@ -5,85 +5,9 @@
 [[ftl::hooks(lib_make_rev = __ftl_make_rev, lib_range_assign = __ftl_range_assign, lib_vec_assign_il = __ftl_vec_assign_il,
              lib_vec_copy_assign = __ftl_vec_copy_assign)]];
 template <class It> class reverse_iterator;
-template <class T>
-struct __ftl_rev { using __ftl_vt_deref = void;
-  using difference_type = long;
-  T* p;
-  __ftl_rev() = default;
-  explicit __ftl_rev(T* b) : p(b) {}
-  template <class U> requires(is_convertible_v<U*, T*>) __ftl_rev(const reverse_iterator<U*>& o) : p(o.base()) {}
-  template <class U> requires(is_same_v<const U, T> && !is_same_v<U, T>) __ftl_rev(const __ftl_rev<U>& o) : p(o.p) {}
-  T& operator*() const { return *(p - 1); }
-  T* operator->() const { return p - 1; }
-  __ftl_rev& operator++() { --p; return *this; }
-  __ftl_rev operator++(int) { __ftl_rev o = *this; --p; return o; }
-  __ftl_rev& operator--() { ++p; return *this; }
-  __ftl_rev operator--(int) { __ftl_rev o = *this; ++p; return o; }
-  __ftl_rev& operator+=(long n) { p -= n; return *this; }
-  __ftl_rev& operator-=(long n) { p += n; return *this; }
-  T* base() const { return p; }
-  template <class U> requires is_convertible_v<T*, U> operator reverse_iterator<U>() const { return reverse_iterator<U>(p); }
-  __ftl_rev operator+(long n) const { __ftl_rev r; r.p = p - n; return r; }
-  friend __ftl_rev operator+(long n, const __ftl_rev& __i) { return __i + n; }
-  __ftl_rev operator-(long n) const { __ftl_rev r; r.p = p + n; return r; }
-  T& operator[](long i) const { return *(p - 1 - i); }
-  long operator-(const __ftl_rev& o) const { return o.p - p; }
-  bool operator==(const __ftl_rev& o) const { return p == o.p; }
-  bool operator!=(const __ftl_rev& o) const { return p != o.p; }
-  bool operator<(const __ftl_rev& o) const { return o.p < p; }
-  bool operator>(const __ftl_rev& o) const { return p < o.p; }
-  bool operator<=(const __ftl_rev& o) const { return p >= o.p; }
-  bool operator>=(const __ftl_rev& o) const { return p <= o.p; }
-  auto operator<=>(const __ftl_rev& o) const { return o.p <=> p; }
-  template <class U> requires(!is_same_v<U, T> && is_same_v<remove_const_t<U>, remove_const_t<T>>)
-  long operator-(const __ftl_rev<U>& o) const { return o.p - p; }
-  template <class U> requires(!is_same_v<U, T> && is_same_v<remove_const_t<U>, remove_const_t<T>>)
-  bool operator==(const __ftl_rev<U>& o) const { return p == o.p; }
-  template <class U> requires(!is_same_v<U, T> && is_same_v<remove_const_t<U>, remove_const_t<T>>)
-  auto operator<=>(const __ftl_rev<U>& o) const { return o.p <=> p; }
-};
-template <class It>
-struct __ftl_rev_it { using __ftl_vt_deref = void;
-  using difference_type = long;
-  It it;
-  __ftl_rev_it() : it() {}
-  explicit __ftl_rev_it(It i) : it(i) {}
-  template <class I2> requires(is_convertible_v<I2, It>) __ftl_rev_it(const reverse_iterator<I2>& o) : it(o.base()) {}
-  template <class I2> requires(!is_same_v<I2, It> && is_convertible_v<I2, It>) __ftl_rev_it(const __ftl_rev_it<I2>& o) : it(o.it) {}
-  template <class I2> requires(!is_same_v<I2, It>) bool operator==(const __ftl_rev_it<I2>& o) const { return it == o.it; }
-  template <class I2> requires(!is_same_v<I2, It>) bool operator!=(const __ftl_rev_it<I2>& o) const { return it != o.it; }
-  auto& operator*() const { It t = it; --t; return *t; }
-  auto operator->() const {
-    It t = it;
-    --t;
-    if constexpr (requires { t.operator->(); }) return t.operator->();
-    else return &*t;
-  }
-  __ftl_rev_it& operator++() { --it; return *this; }
-  __ftl_rev_it operator++(int) { __ftl_rev_it o = *this; --it; return o; }
-  __ftl_rev_it& operator--() { ++it; return *this; }
-  __ftl_rev_it operator--(int) { __ftl_rev_it o = *this; ++it; return o; }
-  It base() const { return it; }
-  template <class I2> requires is_convertible_v<It, I2> operator reverse_iterator<I2>() const { return reverse_iterator<I2>(it); }
-  bool operator==(const __ftl_rev_it& o) const { return it == o.it; }
-  bool operator!=(const __ftl_rev_it& o) const { return it != o.it; }
-  __ftl_rev_it operator+(long n) const requires requires(It a) { a - n; } { __ftl_rev_it r; r.it = it - n; return r; }
-  friend __ftl_rev_it operator+(long n, const __ftl_rev_it& __i) requires requires(It a) { a - n; } { return __i + n; }
-  __ftl_rev_it operator-(long n) const requires requires(It a) { a + n; } { __ftl_rev_it r; r.it = it + n; return r; }
-  __ftl_rev_it& operator+=(long n) requires requires(It a) { a -= n; } { it -= n; return *this; }
-  __ftl_rev_it& operator-=(long n) requires requires(It a) { a += n; } { it += n; return *this; }
-  template <class I2> long operator-(const __ftl_rev_it<I2>& o) const requires requires(It a, I2 b) { b - a; } { return o.it - it; }
-  auto& operator[](long n) const requires requires(It a) { a - n; } { return *(*this + n); }
-  template <class I2> bool operator<(const __ftl_rev_it<I2>& o) const requires requires(It a, I2 b) { b < a; a < b; } { return o.it < it; }
-  template <class I2> bool operator>(const __ftl_rev_it<I2>& o) const requires requires(It a, I2 b) { b < a; a < b; } { return it < o.it; }
-  template <class I2> bool operator<=(const __ftl_rev_it<I2>& o) const requires requires(It a, I2 b) { b < a; a < b; } { return !(it < o.it); }
-  template <class I2> bool operator>=(const __ftl_rev_it<I2>& o) const requires requires(It a, I2 b) { b < a; a < b; } { return !(o.it < it); }
-};
-template <class T> __ftl_rev<T> __ftl_make_rev(T* p) {
-  __ftl_rev<T> r;
-  r.p = p;
-  return r;
-}
+template <class T> using __ftl_rev = reverse_iterator<T*>;
+template <class It> using __ftl_rev_it = reverse_iterator<It>;
+template <class T> constexpr reverse_iterator<T*> __ftl_make_rev(T* p) { return reverse_iterator<T*>(p); }
 inline bool __ftl_sv_eq(const char* a, long an, const char* b, long bn) {
   if (an != bn) return false;
   if ((__builtin_ftl_isa() & 256) && bn >= 32) return __ftl_memeq32(a, b, bn);

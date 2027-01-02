@@ -201,32 +201,6 @@ template <class It, class R> void random_shuffle(It first, It last, R&& r) {
     if (j != i) iter_swap(first + i, first + j);
   }
 }
-template <class I> decltype(auto) __ftl_deref_move(const I& i) {
-  if constexpr (__builtin_ftl_lvalue(*i)) return static_cast<remove_reference_t<decltype(*i)>&&>(*i);
-  else return *i;
-}
-template <class I> concept __ftl_adl_imove = (is_class_v<I> || is_enum_v<I>) && requires(const I& i) { iter_move(i); };
-template <class I> constexpr bool __ftl_imove_nx() {
-  if constexpr (__ftl_adl_imove<I>) return noexcept(iter_move(declval<const I&>()));
-  else return noexcept(*declval<const I&>());
-}
-template <class I> decltype(auto) __ftl_imove(const I& i) noexcept(__ftl_imove_nx<I>()) {
-  if constexpr (__ftl_adl_imove<I>) return iter_move(i);
-  else return __ftl_deref_move(i);
-}
-template <class T, unsigned long N> T&& __ftl_imove(T (&a)[N]) noexcept { return static_cast<T&&>(*a); }
-template <class I> using iter_rvalue_reference_t =
-    conditional_t<__builtin_ftl_xvalue(__ftl_imove(declval<I&>())),
-                  conditional_t<__builtin_ftl_const_obj(__ftl_imove(declval<I&>())),
-                                conditional_t<__builtin_ftl_vol_obj(__ftl_imove(declval<I&>())),
-                                              const volatile remove_cvref_t<decltype(__ftl_imove(declval<I&>()))>&&,
-                                              const remove_cvref_t<decltype(__ftl_imove(declval<I&>()))>&&>,
-                                conditional_t<__builtin_ftl_vol_obj(__ftl_imove(declval<I&>())),
-                                              volatile remove_cvref_t<decltype(__ftl_imove(declval<I&>()))>&&,
-                                              remove_reference_t<decltype(__ftl_imove(declval<I&>()))>&&>>,
-                  conditional_t<__builtin_ftl_lvalue(__ftl_imove(declval<I&>())),
-                                remove_reference_t<decltype(__ftl_imove(declval<I&>()))>&,
-                                decltype(__ftl_imove(declval<I&>()))>>;
 template <class A, class B> constexpr bool __ftl_iswap_lv = __builtin_ftl_lvalue(*declval<A&>()) && __builtin_ftl_lvalue(*declval<B&>())
     && is_same_v<remove_reference_t<decltype(*declval<A&>())>, remove_reference_t<decltype(*declval<B&>())>>;
 template <class A, class B> constexpr void __ftl_iswap_deref(const A& a, const B& b) {

@@ -11900,6 +11900,13 @@ bool Parser::declared_late(u32 sym, const Entry* e, bool probe) {
     if (pos_ >= first_pass_end_ || (soft_depth > 0 && !probe) || e->depth != 0 || e->rt || e->member || e->seq == 0) return false;
     u32 at = seq_at(pos_);
     if (at == UINT32_MAX || e->seq <= at) return false;
+    if (probe && e->kind == EntryKind::Var) {
+        // (one of an unrelated namespace, such as std's own, is not what the name would have found)
+        Vec<Entry> before;
+        for (const Entry& o : table_[sym])
+            if (o.depth == 0 && (o.rt ? ns_effective(o.ns) : o.seq <= at)) before.push_back(o);
+        return before.empty() || !lookup_ns(before, sym, nullptr);
+    }
     for (const Entry& o : table_[sym])
         if (o.depth == 0 && (o.seq <= at || o.rt)) return false;
     return !pending(sym) && !runtime_.contains(interner().name(sym));

@@ -140,7 +140,7 @@ Expr* Parser::string_ctor2(Expr* target, Expr* a, Expr* b, SrcLoc loc, const cha
             loc
         );
     if (a->ty->is_struct() && same_type(a->ty, b->ty) && a->ty->sd->tmpl
-        && interner().name(a->ty->sd->tmpl->name) == "__ftl_rev" && a->ty->sd->fields.size() == 1
+        && interner().name(a->ty->sd->tmpl->name) == "reverse_iterator" && a->ty->sd->fields.size() == 1
         && a->ty->sd->fields[0].ty->is_ptr() && a->ty->sd->fields[0].ty->base->kind == TypeKind::Char) {
         Var* f = new_temp(a->ty, loc);
         Var* l = new_temp(a->ty, loc);
