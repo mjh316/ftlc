@@ -1412,7 +1412,8 @@ struct Preprocessor {
                 "__STDC_VERSION__", "__STDC_HOSTED__", "__cplusplus", "__FILE__", "__BASE_FILE__", "__COUNTER__",
                 "__DATE__", "__TIME__", arch_int_macro, os_int_macro, "INT8_C", "INT16_C", "INT32_C", "INT64_C",
                 "INTMAX_C", "UINT8_C", "UINT16_C", "UINT32_C", "UINT64_C", "UINTMAX_C", "__FTL_STRICT_STD",
-                "FLT_EVAL_METHOD",
+                "FLT_EVAL_METHOD", "BOOST_STDLIB_CONFIG", "_GLIBCXX_BEGIN_NAMESPACE_VERSION",
+                "_GLIBCXX_END_NAMESPACE_VERSION", "_GLIBCXX_VISIBILITY",
                 "__ORDER_LITTLE_ENDIAN__", "__ORDER_BIG_ENDIAN__", "__ORDER_PDP_ENDIAN__", "__BYTE_ORDER__",
                 "__CHAR_BIT__", "__LP64__", "_LP64", "__SIZEOF_SHORT__", "__SIZEOF_INT__", "__SIZEOF_LONG__",
                 "__SIZEOF_LONG_LONG__", "__SIZEOF_POINTER__", "__SIZEOF_SIZE_T__", "__SIZEOF_FLOAT__",
@@ -1566,6 +1567,13 @@ struct Preprocessor {
         if (lex_options.cxx) define_inttypes_macros();
         for (const char* n : {"__extension__", "_Noreturn"}) macros[interner().intern(n)] = Macro{};
         if (lex_options.cxx) text_macros("__decltype decltype\n");
+        if (lex_options.cxx) {
+            // Boost learns through its own hook that the library is laid out as libstdc++ is (its Boost.Move declares
+            // names in std through these macros). __GLIBCXX__ stays undefined: code that tests it reaches into internals.
+            text_macros("BOOST_STDLIB_CONFIG \"boost/config/stdlib/libstdcpp3.hpp\"\n"
+                        "_GLIBCXX_BEGIN_NAMESPACE_VERSION \n_GLIBCXX_END_NAMESPACE_VERSION \n");
+            fn_macros("_GLIBCXX_VISIBILITY(__v) \n");
+        }
         if (lex_options.cxx) text_macros(alt_token_macros);
         text_macros("__restrict __ftl_restrict\n__restrict__ __ftl_restrict\n");
         if (!lex_options.cxx) text_macros("restrict __ftl_restrict\n");
