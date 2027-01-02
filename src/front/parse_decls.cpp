@@ -8995,6 +8995,12 @@ Expr* Parser::new_expr(SrcLoc loc) {
         if (pos_ != at) new_const = pcv & Type::cv_const;
         if (pcv) t = Types::qual(t, pcv);
     }
+    if (cxx() && !nds.is_auto && !is_ctad_placeholder(t) && is_dependent(t)) {   // (only its instances have an initializer)
+        while (is(Tok::LBrack)) pos_ = closer(pos_) + 1;
+        if (is(Tok::LParen)) skip_parens();
+        else if (is(Tok::LBrace)) skip_braces();
+        return dependent_value_ref(loc);
+    }
     if (cxx() && !nds.is_auto && (t->kind == TypeKind::Ref || t->kind == TypeKind::Void || t->kind == TypeKind::Func))
         fatal(loc, "new cannot be applied to type '{}'", Types::display(t));
     if (place && is_ctad_placeholder(t) && (is(Tok::LParen) || is(Tok::LBrace))
