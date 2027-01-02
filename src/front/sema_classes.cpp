@@ -3352,6 +3352,10 @@ Type* Parser::class_body(Type* st, u32 name) {
                 StringView n = interner().name(fname);
                 fatal_printf(wloc, what, int(n.size()), n.data());
             };
+            if (is(Tok::Colon) && (ft->is_integer() || ft->bitw) && !in_runtime())
+                for (usize k = pos_; k-- > user_start_ && toks_[k].kind != Tok::Semi && toks_[k].kind != Tok::LBrace && toks_[k].kind != Tok::RBrace;)
+                    if (toks_[k].kind == Tok::Ident && (toks_[k].sym == S_alignas || toks_[k].sym == S__Alignas) && !toks_[k].suffix)
+                        fatal(toks_[k].loc(), "'alignas' cannot be applied to a bit-field");
             if (is(Tok::Colon) && ft->bitw > 64 && is_i128(ft)) {
                 usize at = pos_;
                 next();

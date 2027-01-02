@@ -1,0 +1,1 @@
+struct S { unsigned a : 3 __attribute__((aligned(8))); unsigned b : 2; }; struct T { __attribute__((aligned(8))) unsigned c : 3; }; int main(void) { struct S s = {1, 2}; return s.a + s.b != 3 || _Alignof(struct S) != 8; }

@@ -851,7 +851,9 @@ static void strip_attributes(LexResult& lx, usize from, bool cxx) {
                                       || kd == Tok::Assign || kd == Tok::Question))
                     break;
             }
-            insert_alignas(t, from, w, at, sym_alignas_kw, arg, prefix, false, colon);
+            Vec<Token> m = marker_call(at, sym_alignas_kw, arg, true);
+            m[0].suffix = gnu_form;   // (a bit-field takes the attribute, not the specifier)
+            insert_at_decl_start(t, from, w, m, prefix, colon);
         }
     };
     auto paren_arg = [&](usize& j) {
