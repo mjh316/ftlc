@@ -6065,6 +6065,9 @@ int Parser::lazy_mark(TemplateDef* td) {
 void Parser::instance_body(TemplateDef* td, TemplateDef* ps, Type* st) {
     StructDef* sd = st->sd;
     SavedState s = enter_template(td->ns);
+    // (a declaration of a member that needs the class has its own class and namespace here)
+    Override outer_class(qual_class_, nullptr);
+    Override outer_ns(decl_ns_, -1);
     cur_class_ = nullptr;
     this_var_ = nullptr;
     bool inner = td->owner && td->is_class;
