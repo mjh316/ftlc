@@ -936,9 +936,14 @@ class Lowerer {
             if (x->kind == ExprKind::Member) {
                 if (bits && x->bit_width && (x != e || !bit_unit_alone(x))) return false;
                 x = x->a;
-            } else if (x->kind == ExprKind::Deref && (x->a->kind == ExprKind::Add || x->a->kind == ExprKind::Sub)) {
-                const Expr* p = x->a->a->kind == ExprKind::AddrOf ? x->a->a : x->a->b;
-                if (p->kind != ExprKind::AddrOf || p->a->ty->kind != TypeKind::Array) return true;
+            } else if (x->kind == ExprKind::Deref) {
+                const Expr* p = x->a;
+                for (;;)
+                    if (p->kind == ExprKind::Cast && p->ty->kind == TypeKind::Ptr && p->a->ty->kind == TypeKind::Ptr) p = p->a;
+                    else if (p->kind == ExprKind::Add || p->kind == ExprKind::Sub)
+                        p = p->a->ty->kind == TypeKind::Ptr ? p->a : p->b;
+                    else break;
+                if (p->kind != ExprKind::AddrOf) return true;
                 x = p->a;
             } else if (x->kind == ExprKind::Deref && x->a->kind == ExprKind::AddrOf) {
                 x = x->a->a;
