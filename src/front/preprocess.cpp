@@ -679,6 +679,7 @@ const HeaderInt* find_header_int(StringView name) {
         {"SIGEV_SIGNAL", 0}, {"SIGEV_NONE", 1}, {"SIGEV_THREAD", 2}, {"SIGEV_THREAD_ID", 4}, {"SIGRTMIN", 34},
         {"SIGRTMAX", 64}, {"CLOCK_TAI", 11}, {"MQ_PRIO_MAX", 32768}, {"SEM_VALUE_MAX", 0x7fffffff},
         {"POSIX_SPAWN_SETSCHEDPARAM", 16}, {"POSIX_SPAWN_SETSCHEDULER", 32},
+        {"RE_DUP_MAX", 0x7fff},
         {"IPC_PRIVATE", 0}, {"IPC_CREAT", 01000}, {"IPC_EXCL", 02000}, {"IPC_NOWAIT", 04000}, {"IPC_RMID", 0},
         {"IPC_SET", 1}, {"IPC_STAT", 2}, {"IPC_INFO", 3}, {"_PC_LINK_MAX", 0}, {"_PC_MAX_CANON", 1},
         {"_PC_MAX_INPUT", 2}, {"_PC_NAME_MAX", 3}, {"_PC_PATH_MAX", 4}, {"_PC_PIPE_BUF", 5},
