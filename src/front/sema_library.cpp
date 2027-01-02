@@ -2191,6 +2191,7 @@ bool Parser::exec_policy_arg(const Vec<Expr*>& args, usize callee) {
 }
 
 Vec<Expr*> Parser::parse_args() {
+    Override object(qual_obj_, nullptr);   // (in p->Base::f(p->x), Base::f is still asked for on *p afterwards)
     Vec<Expr*> args;
     usize callee = pos_ > 0 && toks_[pos_ - 1].kind == Tok::Ident ? pos_ - 1 : SIZE_MAX;
     expect(Tok::LParen);
