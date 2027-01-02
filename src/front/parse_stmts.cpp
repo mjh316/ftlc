@@ -2969,6 +2969,7 @@ bool Parser::starts_decl() {
             k = j;
         }
         Tok a = peek(k).kind;
+        if (usize e = a == Tok::Lt ? angle_end(pos_ + k) : 0; e && toks_[e].kind == Tok::LParen) return false;   // a call
         return a == Tok::Ident || a == Tok::Star || a == Tok::Amp || a == Tok::AmpAmp || a == Tok::KwConst
             || a == Tok::ColonColon || (a == Tok::Lt && k > paren_close(1) + 1);
     }
