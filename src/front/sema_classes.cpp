@@ -5296,9 +5296,16 @@ Expr* Parser::no_explicit_ctor(Expr* c, Type* cls, SrcLoc loc) {
 void Parser::no_explicit_default(Type* cls, SrcLoc loc) {
     if (!cxx() || !cls->is_struct() || !cls->sd || (in_runtime() && !cls->sd->user_class)) return;
     if (cls->sd->lazy) complete_lazy(cls);
-    for (Func* m : cls->sd->methods)
-        if (m->is_ctor && m->is_explicit && m->defaults_from(0))
-            fatal(loc, "converting to '{}' from initializer list would use explicit constructor", Types::display(cls));
+    // An instance of a constructor template with an empty pack takes no arguments either. It stays in the list even when
+    // its constraints rule it out (std::tuple's tuple(Us&&...)), and a constructor that is no template is better anyway.
+    bool plain = false, bad = false, bad_tmpl = false;
+    for (Func* m : cls->sd->methods) {
+        if (!m->is_ctor || !m->defaults_from(0)) continue;
+        if (m->tmpl_inst) bad_tmpl |= m->is_explicit;
+        else plain = true, bad |= m->is_explicit;
+    }
+    if (bad || (!plain && bad_tmpl))
+        fatal(loc, "converting to '{}' from initializer list would use explicit constructor", Types::display(cls));
 }
 
 Expr* Parser::list_init(Type* cls, Expr* obj, Expr* list, SrcLoc loc, InitKind k) {
