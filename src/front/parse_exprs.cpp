@@ -3326,7 +3326,7 @@ Expr* Parser::primary_cxx_method_call(u32 sym) {
 
 void Parser::static_member_templates(Type* c, u32 name, Vec<TemplateDef*>& tds) {
     for (TemplateDef* m : c->sd->member_templates)
-        if (m->name == name && !m->is_class && !m->is_ctor && m->is_static) tds.push_back(m);
+        if (m->name == name && !m->is_class && !m->is_ctor && m->is_static && !friend_tmpls_.contains(m)) tds.push_back(m);
 }
 
 Expr* Parser::static_fn_ref(Vec<Func*>& cands, Vec<TemplateDef*>& tds, SrcLoc loc) {
@@ -3673,7 +3673,7 @@ Expr* Parser::primary_member_paths(const Token& id, const Entry* e, bool qualifi
             collect_methods(c, id.sym, cands);
             bool tmpl = false;
             for (TemplateDef* m : c->sd->member_templates)
-                tmpl |= m->name == id.sym && !m->is_class && !m->is_ctor && m->is_static;
+                tmpl |= m->name == id.sym && !m->is_class && !m->is_ctor && m->is_static && !friend_tmpls_.contains(m);
             keep_static_non_friends(cands);
             if (cands.empty() && !tmpl) continue;
             return call_static(c, cands, tmpl);

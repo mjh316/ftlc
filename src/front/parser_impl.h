@@ -5243,7 +5243,7 @@ class Parser : TokenCursor, ParseState, SoftState {
     bool templated_member(const Func* f) const;
     void using_member_templates(Type* cls, u32 name, Vec<TemplateDef*>& tds);
     bool via_using(const StructDef* sd, u32 name, const Type* base) const;
-    static void static_member_templates(Type* c, u32 name, Vec<TemplateDef*>& tds);
+    void static_member_templates(Type* c, u32 name, Vec<TemplateDef*>& tds);
     Expr* static_fn_ref(Vec<Func*>& cands, Vec<TemplateDef*>& tds, SrcLoc loc);
     Vec<TemplateDef*> first_base_member_templates(u32 name, bool static_only);
     Expr* primary_member_paths(const Token& id, const Entry* e, bool qualified, SrcLoc loc);
