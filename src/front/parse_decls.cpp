@@ -4551,8 +4551,15 @@ void Parser::using_directive() {
             using_views_[at] = {static_cast<u32>(tu_count_), read_of_line(toks_[at - 1].loc().line)};
         for (u32 n = cur_ns_;; n = nss_[n].parent) {
             bool known = false;
+            // (One in a header must not count as said by the file around it: other units see only the header's.)
+            auto same_read = [&](usize before) {
+                auto now = using_views_.find(at), was = using_views_.find(before);
+                return now == using_views_.end() || was == using_views_.end() || !now->second.second
+                    || now->second.second == was->second.second;
+            };
             for (usize i = 0; i < nss_[n].usings.size() && !known; ++i)
-                known = nss_[n].usings[i] == target && nss_[n].using_pos[i] <= at && using_visible(nss_[n].using_pos[i]);
+                known = nss_[n].usings[i] == target && nss_[n].using_pos[i] <= at && using_visible(nss_[n].using_pos[i])
+                    && same_read(nss_[n].using_pos[i]);
             if (!known) {
                 nss_[n].usings.push_back(target);
                 nss_[n].using_pos.push_back(at);
