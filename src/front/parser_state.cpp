@@ -947,8 +947,13 @@ void Parser::declare_checked(u32 sym, EntryKind kind, void* p, i64 value, SrcLoc
         && stack.back().ns == cur_ns_ && !member_shadow
         && (stack.back().kind == EntryKind::EnumConst || stack.back().kind == EntryKind::Var
             || stack.back().kind == EntryKind::Func)
-        && (static_cast<Type*>(p)->is_enum || static_cast<Type*>(p)->is_struct()) && !stack.back().rt)
+        && (static_cast<Type*>(p)->is_enum || static_cast<Type*>(p)->is_struct()) && !stack.back().rt) {
+        if (in_runtime()) return;
+        Entry top = take_back(stack);   // the class or enumeration stays reachable as Name:: and struct Name
+        declare_checked(sym, kind, p, value, loc);
+        table_[sym].push_back(top);
         return;
+    }
     if (cxx() && kind == EntryKind::Type && !stack.empty() && stack.back().depth == depth() && depth() == 0
         && stack.back().ns == cur_ns_ && stack.back().kind == EntryKind::Template && !stack.back().rt
         && !static_cast<TemplateDef*>(stack.back().p)->is_class && static_cast<Type*>(p)->is_struct())
