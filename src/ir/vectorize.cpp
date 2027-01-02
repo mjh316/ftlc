@@ -4065,6 +4065,8 @@ static bool flatten_loop(Block* h, FlatLoop& fl, Vec<u8>& arm, usize n_ids) {
                 if (has_side_effects(i->op) && !is_terminator(i->op)) return false;
                 continue;
             }
+            // (A narrower value read on every iteration, such as a byte mask, is widened to the lanes.)
+            if (x == h && !fp && i->op == Op::Load && (i->mem == Ty::I8 || i->mem == Ty::I16)) continue;
             if (lane == Ty::None) lane = i->mem;
             if (i->mem != lane || (fp ? lane != Ty::F64 && lane != Ty::F32 : lane != Ty::I32 && lane != Ty::I64)) return false;
         }
